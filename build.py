@@ -80,9 +80,15 @@ for slug, host, peer, other in [
                 shutil.copyfile(f,target)
     for name in ['index.html','en/index.html','press/index.html','creators/ivan/index.html','simulator.html','simulator-en.html','press-kit.pdf','character.webp']:
         assert (dest/name).stat().st_size>100, name
-(out/'index.html').write_text('''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Робот Костя и Робот Каштанка</title>
+landing='''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Робот Костя и Робот Каштанка</title>
 <style>@font-face{font-family:Manrope;src:url(kostya/manrope-bold.woff)}*{box-sizing:border-box}body{background:#f8f8f6;margin:0;color:#1d1c1b;font-family:Manrope,sans-serif}main{margin:auto;width:min(94%,1260px);padding:5vh 0}h1{font-size:clamp(24px,4vw,50px);letter-spacing:-.04em}section{display:grid;grid-template-columns:1fr 1fr;gap:22px}img{width:100%;display:block;aspect-ratio:3/2;object-fit:cover}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}h2{font-size:clamp(22px,3vw,40px);margin:.35em 0}@media(max-width:650px){section{grid-template-columns:1fr}}</style></head>
-<body><main><h1>Интерактивный театр</h1><section><a href="kostya/"><img src="kostya/character.webp" alt=""><h2>Робот Костя</h2></a><a href="kashtanka/"><img src="kashtanka/character.webp" alt=""><h2>Робот Каштанка</h2></a></section></main></body></html>''',encoding='utf-8')
+<body><main><nav style="text-align:right;padding:16px 0"><a lang="en" hreflang="en" href="en/">EN</a></nav><h1>Интерактивный театр</h1><section><a href="kostya/"><img src="kostya/character.webp" alt=""><h2>Робот Костя</h2></a><a href="kashtanka/"><img src="kashtanka/character.webp" alt=""><h2>Робот Каштанка</h2></a></section></main></body></html>'''
+(out/'index.html').write_text(landing,encoding='utf-8')
+(out/'en').mkdir(exist_ok=True)
+translated=landing.replace('lang="ru"','lang="en"').replace('<a lang="en" hreflang="en" href="en/">EN','<a lang="ru" hreflang="ru" href="../">RU').replace('Робот Костя и Робот Каштанка','Robot Kostya and Robot Kashtanka').replace('Робот Костя','Robot Kostya').replace('Робот Каштанка','Robot Kashtanka').replace('Интерактивный театр','Interactive theatre').replace('url(kostya/','url(../kostya/')
+for key in ('kostya','kashtanka'):
+    translated=translated.replace(f'href="{key}/"',f'href="../{key}/en/"').replace(f'src="{key}/',f'src="../{key}/')
+(out/'en/index.html').write_text(translated,encoding='utf-8')
 
 for page in out.rglob('*.html'):
     check = CheckLinks()
