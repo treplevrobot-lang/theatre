@@ -45,6 +45,8 @@ for slug, host, peer, other in [
         if not f.is_file() or f.is_symlink() or any(p.startswith('.') for p in f.parts):
             continue
         path=f.relative_to(src)
+        if path.as_posix()=="telegram.html":
+            continue  # Each production has its own mini app outside this mirror.
         if not re.fullmatch(r'(?:stage/)?[a-zA-Z0-9_-]+\.(?:html|pdf|webp|png|jpg|js|woff|css|mp4)'
                             r'|app/(?:kostya\.(?:css|js)|[\w-]+\.(?:webp|jpg)|chekhov-\d+\.json)',str(path)):
             continue
@@ -89,6 +91,13 @@ translated=landing.replace('lang="ru"','lang="en"').replace('<a lang="en" hrefla
 for key in ('kostya','kashtanka'):
     translated=translated.replace(f'href="{key}/"',f'href="../{key}/en/"').replace(f'src="{key}/',f'src="../{key}/')
 (out/'en/index.html').write_text(translated,encoding='utf-8')
+
+# Only the shared landing pages get the theatre app scope.
+for filename in ('pwa-192.png','pwa-512.png','telegram.html','app.webmanifest','mobile-register.js','mobile-sw.js'):
+    shutil.copyfile(filename,out/filename)
+tags='<link rel="manifest" href="/theatre/app.webmanifest"><link rel="apple-touch-icon" href="/theatre/pwa-192.png"><meta name="theme-color" content="#f7f6ef"><script defer src="/theatre/mobile-register.js"></script>'
+for page in (out/'index.html',out/'en/index.html'):
+    page.write_text(page.read_text(encoding='utf-8').replace('</head>',tags+'</head>',1),encoding='utf-8')
 
 for page in out.rglob('*.html'):
     check = CheckLinks()
