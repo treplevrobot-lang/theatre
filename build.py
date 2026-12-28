@@ -45,7 +45,7 @@ for slug, host, peer, other in [
         if not f.is_file() or f.is_symlink() or any(p.startswith('.') for p in f.parts):
             continue
         path=f.relative_to(src)
-        if path.as_posix()=="telegram.html":
+        if path.as_posix() in ('telegram.html','iphone.html','iphone-en.html','mobile-offer.js','mobile-offer.css'):
             continue  # Each production has its own mini app outside this mirror.
         if not re.fullmatch(r'(?:stage/)?[a-zA-Z0-9_-]+\.(?:html|pdf|webp|png|jpg|js|woff|css|mp4)'
                             r'|app/(?:kostya\.(?:css|js)|[\w-]+\.(?:webp|jpg)|chekhov-\d+\.json)',str(path)):
@@ -61,6 +61,7 @@ for slug, host, peer, other in [
                 route=match[1]
                 target=dest/route/'index.html'
             text=re.sub(r'<link\b(?=[^>]*\brel="(?:canonical|alternate)")[^>]*>','',text,flags=re.I)
+            text=re.sub(r'<!-- mobile-offer:(?:start|files) -->.*?<!-- mobile-offer:(?:end|loaded) -->','',text,flags=re.S)
             text=rewrite(text, slug, host, peer, other)
             text=text.replace('</head>','<meta name="robots" content="noindex,follow"></head>',1)
             target.parent.mkdir(exist_ok=True,parents=True)
@@ -93,11 +94,12 @@ for key in ('kostya','kashtanka'):
 (out/'en/index.html').write_text(translated,encoding='utf-8')
 
 # Only the shared landing pages get the theatre app scope.
-for filename in ('pwa-192.png','pwa-512.png','telegram.html','app.webmanifest','mobile-register.js','mobile-sw.js'):
+for filename in ('mobile-offer.css','mobile-offer.js','iphone.html','iphone-en.html','Theatre-TWA-1.0.apk','pwa-192.png','pwa-512.png','telegram.html','app.webmanifest','mobile-register.js','mobile-sw.js'):
     shutil.copyfile(filename,out/filename)
-tags='<link rel="manifest" href="/theatre/app.webmanifest"><link rel="apple-touch-icon" href="/theatre/pwa-192.png"><meta name="theme-color" content="#f7f6ef"><script defer src="/theatre/mobile-register.js"></script>'
+offer='<!-- mobile-offer:start -->\n<div id="mobile-offer" role="region" data-product="Theatre" data-ru="Интерактивный театр" data-en="Interactive theatre"  hidden>\n <div class="mo-row">\n  <img class="mo-icon" src="/theatre/pwa-192.png" width="42" height="42" alt="">\n  <div class="mo-text"><strong class="mo-name">Интерактивный театр</strong><span class="mo-sub"></span></div>\n  <div class="mo-actions">\n   <a class="mo-get" href="/theatre/Theatre-TWA-1.0.apk" download="Theatre-TWA-1.0.apk" type="application/vnd.android.package-archive"><svg viewBox="0 0 24 24" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span class="mo-label">Скачать APK</span></a>\n   <a class="mo-ios" href="/theatre/iphone.html" data-ru="/theatre/iphone.html" data-en="/theatre/iphone-en.html">Для iPhone</a>\n  </div>\n  <button class="mo-close" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>\n </div>\n</div>\n<!-- mobile-offer:end -->'
+tags='<link rel="stylesheet" href="/theatre/mobile-offer.css"><script defer src="/theatre/mobile-offer.js"></script><link rel="manifest" href="/theatre/app.webmanifest"><link rel="apple-touch-icon" href="/theatre/pwa-192.png"><meta name="theme-color" content="#f7f6ef"><script defer src="/theatre/mobile-register.js"></script>'
 for page in (out/'index.html',out/'en/index.html'):
-    page.write_text(page.read_text(encoding='utf-8').replace('</head>',tags+'</head>',1),encoding='utf-8')
+    page.write_text(page.read_text(encoding='utf-8').replace('</main>',offer+'</main>').replace('</head>',tags+'</head>',1),encoding='utf-8')
 
 for page in out.rglob('*.html'):
     check = CheckLinks()
