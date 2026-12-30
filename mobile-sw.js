@@ -1,7 +1,7 @@
 'use strict';
-const CACHE='pwa-theatre-3',FAMILY=CACHE.slice(0,CACHE.lastIndexOf('-')+1);
+const CACHE='pwa-theatre-4',FAMILY=CACHE.slice(0,CACHE.lastIndexOf('-')+1);
 const pages=new Set(["/theatre/", "/theatre/en/"]);
-const fixed=['/theatre/pwa-192.png','/theatre/pwa-512.png','/theatre/app.webmanifest','/theatre/mobile-register.js','/theatre/kostya/character.webp','/theatre/kashtanka/character.webp','/theatre/kostya/manrope-bold.woff'];
+const fixed=['/theatre/legal.html','/theatre/legal-en.html','/theatre/pwa-192.png','/theatre/pwa-512.png','/theatre/app.webmanifest','/theatre/mobile-register.js','/theatre/kostya/character.webp','/theatre/kashtanka/character.webp','/theatre/kostya/manrope-bold.woff'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const c=await caches.open(CACHE);
  await c.addAll(fixed);
