@@ -107,3 +107,27 @@ for page in out.rglob('*.html'):
     check.feed(page.read_text(encoding='utf-8'))
     check.close()
 
+
+
+# Use the same bilingual, on-demand reader as the two productions.
+reader = base + 'kostya/theatre-reader.js'
+assert (out / 'kostya/theatre-reader.js').is_file()
+for route in ('index.html', 'en/index.html', 'iphone.html', 'iphone-en.html', 'legal.html', 'legal-en.html', 'telegram.html'):
+    page = out / route
+    html = page.read_text(encoding='utf-8')
+    if '<theatre-reader' not in html:
+        html, count = re.subn(r'<body\b[^>]*>', lambda m: m[0] + '<theatre-reader></theatre-reader>', html, count=1, flags=re.I)
+        if count:
+            html = html.replace('</head>', f'<script defer src="{reader}"></script></head>', 1)
+            assert reader in html, route
+            page.write_text(html, encoding='utf-8')
+    if route in ('index.html', 'en/index.html'):
+        assert html.count('<theatre-reader>') == 1 and reader in html
+
+# Include the reader in the landing page's static cache.
+worker = out / 'mobile-sw.js'
+source = worker.read_text(encoding='utf-8')
+if reader not in source:
+    assert 'const fixed=[' in source
+    source = source.replace('const fixed=[', 'const fixed=[' + repr(reader) + ',', 1)
+    worker.write_text(source.replace('pwa-theatre-4', 'pwa-theatre-5'), encoding='utf-8')
